@@ -124,6 +124,7 @@ The signed-in app opens on **Dashboard**, following the Figma mockup. Use the he
 - Bars stack calendar hours per month; lines show each calendar separately. Hover a mark for exact hours, or open **View chart data** for the accessible table.
 - All-day events are excluded. Recurring series are still not expanded by the existing parser, as noted on the dashboard.
 - Per-calendar event counts and all-date time totals are available in **Settings**. Open **Calendar** to browse individual entries.
+- Choose **Events** beside **Charts** below the selected calendar's statistics to see individual events, newest start date first (undated entries last). **Export CSV** downloads only that project's events across all dates, including titles, start/end timestamps, durations, all-day status, locations, and descriptions. Comparison calendars and the chart period do not affect the list or export. All-day events have no timed duration in the export.
 
 `src/views/Dashboard.tsx` contains the dashboard controls, `src/components/DashboardCharts.tsx` the SVG charts, and `src/utils/dashboard.ts` the tested calculations. Only `lucide-react` was added; the charts do not require a library. Edit `--color-dashboard-header` and the `--color-calendar-*` tokens in `src/styles.css` to adjust the Figma colors, and use Tailwind classes for spacing.
 

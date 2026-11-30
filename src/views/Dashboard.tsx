@@ -7,6 +7,7 @@ import { dashboardDays, dashboardMonths, dashboardStats, formatHours } from '../
 import { calendarColor, calendarTextColor } from '../utils/calendarColor';
 import { RecentActivity } from '../components/RecentActivity';
 import { DashboardCharts } from '../components/DashboardCharts';
+import { ProjectEvents } from '../components/ProjectEvents';
 
 interface Props {
   calendarSelection: ReactNode;
@@ -27,6 +28,7 @@ export function Dashboard({ calendarSelection, refreshStatus, calendars, selecte
   const [loadedScope, setLoadedScope] = useState('');
   const loadScope = JSON.stringify([selectedId, refreshToken, calendars.map(calendar => [calendar.id, calendar.calendar_url])]);
   const [monthCount, setMonthCount] = useState(6);
+  const [detailView, setDetailView] = useState<'charts' | 'events'>('charts');
   const [now, setNow] = useState(() => new Date());
   // Keep this week's/month's boundaries current for tabs left open overnight.
   useEffect(() => {
@@ -151,13 +153,19 @@ export function Dashboard({ calendarSelection, refreshStatus, calendars, selecte
         </div>)}
       </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-        <p className="m-0">Statistics for <strong className="font-medium text-muted">{selected.name}</strong>. Comparisons appear below.</p>
-        <label className="flex items-center gap-2">Chart period<select className="rounded-md px-2 py-1 text-xs text-ink" value={monthCount} onChange={event => setMonthCount(Number(event.target.value))}><option value={6}>Last 6 months</option><option value={12}>Last 12 months</option></select></label>
+        <div className="calendar-mode flex gap-1 rounded-xl p-1" role="group" aria-label="Selected calendar details">
+          <button type="button" aria-pressed={detailView === 'charts'} onClick={() => setDetailView('charts')} className="px-4 py-2 text-sm">Charts</button>
+          <button type="button" aria-pressed={detailView === 'events'} onClick={() => setDetailView('events')} className="px-4 py-2 text-sm">Events</button>
+        </div>
+        {detailView === 'charts' && <label className="flex items-center gap-2">Chart period<select className="rounded-md px-2 py-1 text-xs text-ink" value={monthCount} onChange={event => setMonthCount(Number(event.target.value))}><option value={6}>Last 6 months</option><option value={12}>Last 12 months</option></select></label>}
       </div>
+      {detailView === 'events' ? <ProjectEvents name={selected.name} events={events} loading={loading} failed={failed} /> : <>
+      <p className="text-xs text-muted">Statistics for <strong className="font-medium">{selected.name}</strong>. Comparisons appear below.</p>
       {(loading || comparing) && <p role="status" className="text-sm text-ink">Loading calendar charts...</p>}
       <DashboardCharts months={months} series={series} />
       {!loading && !comparing && series.length > 0 && series.every(item => item.values.every(value => value === 0)) && <p className="text-sm text-muted">No timed events in these months. Try a longer chart period.</p>}
       <p className="mt-4 text-xs leading-relaxed text-muted">Scheduled hours, excluding all-day events. Months and weeks use your local time zone and event start dates. Monthly average includes zero months and the current month. Recurring series are not expanded yet.</p>
+      </>}
     </>}
   </section>;
 }
